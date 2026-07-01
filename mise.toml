@@ -1,0 +1,13 @@
+[env]
+_.file = { path = ".env" }
+
+[tasks.start]
+run = "go run ."
+
+[tasks.dev]
+run = "air"
+
+[tools]
+go = "latest"
+"go:github.com/air-verse/air" = "latest"
+"go:github.com/bootdotdev/bootdev" = "latest"
