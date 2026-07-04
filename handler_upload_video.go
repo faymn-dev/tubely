@@ -121,7 +121,8 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	video.VideoURL = new(fmt.Sprintf("https://%s.s3.%s.amazonaws.com/%s", cfg.s3Bucket, cfg.s3Region, videoKey))
+	// tubely-private-bucket,portrait/randomName.mp4
+	video.VideoURL = new(fmt.Sprintf("%s,%s", cfg.s3Bucket, videoKey))
 	err = cfg.db.UpdateVideo(video)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to upload video", err)
@@ -132,7 +133,7 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 }
 
 func processVideoForFastStart(ctx context.Context, filePath string) (*os.File, error) {
-	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, time.Second)
 	defer cancel()
 
 	processingFilePath := fmt.Sprintf("%s.processing", filePath)
@@ -149,8 +150,9 @@ func processVideoForFastStart(ctx context.Context, filePath string) (*os.File, e
 	return file, nil
 }
 
+// is the orientation of a video landscape, portrait, or something else
 func getVideoAspectRatio(ctx context.Context, filePath string) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
+	ctx, cancel := context.WithTimeout(ctx, time.Second)
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, "ffprobe", "-v", "error", "-select_streams", "v:0", "-print_format", "json", "-show_streams", filePath)
