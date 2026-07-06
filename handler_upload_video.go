@@ -122,7 +122,7 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 	}
 
 	// tubely-private-bucket,portrait/randomName.mp4
-	video.VideoURL = new(fmt.Sprintf("%s,%s", cfg.s3Bucket, videoKey))
+	video.VideoURL = new(fmt.Sprintf("https://%s/%s", cfg.s3CfDistribution, videoKey))
 	err = cfg.db.UpdateVideo(video)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to upload video", err)
